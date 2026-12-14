@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tempo no Mundo</title>
+<meta name="theme-color" content="#14447a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<style>
+  :root {
+    --vidro: rgba(255,255,255,.12);
+    --vidro-borda: 1px solid rgba(255,255,255,.2);
+  }
+  body {
+    min-height: 100vh; color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #0f3460, #2d78c0) fixed;
+  }
+  #fundo {
+    position: fixed; inset: -40px; z-index: -1; background: center / cover no-repeat;
+    filter: blur(35px) brightness(.55) saturate(1.2);
+  }
+  main { max-width: 720px; padding-bottom: 2rem; }
+
+  .vidro {
+    background: var(--vidro); border: var(--vidro-borda); border-radius: 1.25rem;
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.25);
+  }
+
+  /* pesquisa */
+  #pesquisa .form-control, #pesquisa .btn { border-radius: 50rem; }
+  #pesquisa .form-control {
+    background: var(--vidro); border: var(--vidro-borda); color: #fff;
+    padding: .7rem 1.2rem; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  }
+  #pesquisa .form-control::placeholder { color: rgba(255,255,255,.65); }
+  #pesquisa .form-control:focus { box-shadow: 0 0 0 .2rem rgba(255,255,255,.25); border-color: rgba(255,255,255,.5); }
+  #pesquisa .btn { padding: .7rem 1.4rem; font-weight: 600; margin-left: .5rem !important; }
+  #resultados { --bs-list-group-bg: rgba(10,30,60,.9); --bs-list-group-border-color: rgba(255,255,255,.12); border-radius: 1rem; overflow: hidden; }
+
+  /* foto principal */
+  .hero {
+    position: relative; height: 400px; border-radius: 1.75rem; overflow: hidden;
+    background: linear-gradient(135deg, #1f5fa3, #5aa9e6);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  .hero #carrossel, .hero .carousel-inner, .hero .carousel-item { height: 100%; }
+  .hero .carousel-item img { width: 100%; height: 100%; object-fit: cover; }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.35) 0, transparent 28%, transparent 40%, rgba(0,0,0,.78) 100%);
+  }
+  .hero .carousel-control-prev, .hero .carousel-control-next { z-index: 3; width: 14%; opacity: .0; transition: opacity .2s; }
+  .hero:hover .carousel-control-prev, .hero:hover .carousel-control-next { opacity: .9; }
+  .hero .carousel-control-prev-icon, .hero .carousel-control-next-icon { filter: none; }
+  .hero .carousel-caption {
+    z-index: 3; top: .9rem; bottom: auto; left: auto; right: .9rem; padding: .2rem .7rem;
+    border-radius: 50rem; font-size: .72rem; background: rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .hero .carousel-caption, .hero .carousel-caption a { color: #fff; }
+  .hero-info { position: absolute; z-index: 3; left: 1.5rem; right: 1.5rem; bottom: 1.25rem; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  #local { font-size: 1.15rem; font-weight: 600; letter-spacing: .02em; }
+  #temp { font-size: 5.5rem; font-weight: 200; line-height: 1; letter-spacing: -.03em; }
+  #icone { width: 88px; height: 88px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); margin-left: .25rem; }
+  #desc { font-size: 1.1rem; opacity: .95; }
+  #desc::first-letter { text-transform: uppercase; }
+
+  /* barras de navegação */
+  .barra { padding: .5rem .75rem; }
+  .barra .navbar-brand { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.8); margin: 0; }
+  .nav-pills .nav-link { color: #fff; border-radius: 50rem; padding: .35rem 1rem; font-weight: 500; }
+  .nav-pills .nav-link.active { background: #fff; color: #0b2545; }
+  .thumb { width: 52px; height: 40px; padding: 0; border: 2px solid transparent; border-radius: .7rem; overflow: hidden; background: rgba(255,255,255,.15); opacity: .65; transition: all .2s; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.active { border-color: #fff; opacity: 1; transform: translateY(-1px); }
+
+  /* agora */
+  .tile { padding: .9rem 1rem; height: 100%; }
+  .tile .r { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+  .tile .v { font-size: 1.5rem; font-weight: 300; }
+
+  /* previsão */
+  .linha { display: grid; grid-template-columns: 4.2rem 44px 2.8rem 2.2rem 1fr 2.2rem; align-items: center; gap: .5rem; padding: .35rem 1rem; }
+  .linha + .linha { border-top: 1px solid rgba(255,255,255,.12); }
+  .linha .dia { line-height: 1.15; }
+  .linha .dia b { text-transform: capitalize; font-weight: 600; }
+  .linha .dia small { opacity: .7; }
+  .linha img { width: 44px; height: 44px; }
+  .linha .pop { font-size: .8rem; color: #8fd3ff; }
+  .linha .mn { opacity: .7; text-align: right; }
+  .linha .mx { font-weight: 600; }
+  .faixa { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); }
+  .faixa i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #4cc9f0, #ffd166, #ff7b54); }
+
+  #atualizar { border-radius: 50rem; padding: .5rem 1.5rem; }
+</style>
+</head>
+<body>
+<div id="fundo"></div>
+<main class="container pt-3 px-3">
+
+  <form id="pesquisa" class="d-flex mb-3">
+    <input id="cidade" type="search" class="form-control" placeholder="Pesquisar cidade…" aria-label="Cidade" required>
+    <button class="btn btn-light">Procurar</button>
+  </form>
+  <div id="resultados" class="list-group mb-3"></div>
+  <p id="estado" role="status" class="text-center small opacity-75" hidden></p>
+
+  <!-- Foto principal com a temperatura por cima -->
+  <section class="hero mb-3">
+    <div id="carrossel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000" hidden>
+      <div class="carousel-inner" id="slides"></div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carrossel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carrossel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Seguinte</span>
+      </button>
+    </div>
+    <div class="hero-info">
+      <div id="local"></div>
+      <div class="d-flex align-items-center">
+        <div id="temp">--°</div>
+        <img id="icone" alt="" hidden>
+      </div>
+      <div id="desc"></div>
+    </div>
+  </section>
+
+  <!-- Navbar 1: imagens -->
+  <nav class="navbar vidro barra mb-3" aria-label="Imagens">
+    <span class="navbar-brand">📷 Imagens</span>
+    <div id="abasFotos" class="d-flex gap-2 ms-auto"></div>
+  </nav>
+
+  <!-- Navbar 2: temperatura -->
+  <nav class="navbar vidro barra mb-3" aria-label="Temperatura">
+    <span class="navbar-brand">🌡️ Temperatura</span>
+    <ul class="nav nav-pills ms-auto" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#paneAgora" type="button" role="tab">Agora</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#paneDias" type="button" role="tab">5 dias</button>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="tab-content mb-4">
+    <section class="tab-pane fade show active" id="paneAgora" role="tabpanel">
+      <div id="detalhes" class="row row-cols-2 row-cols-sm-3 g-2"></div>
+      <p id="hora" class="small text-center opacity-75 mt-3 mb-0"></p>
+    </section>
+    <section class="tab-pane fade" id="paneDias" role="tabpanel">
+      <div id="dias" class="vidro py-2"></div>
+    </section>
+  </div>
+
+  <div class="text-center">
+    <button id="atualizar" class="btn btn-outline-light btn-sm">↻ Atualizar</button>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const nomesPT = new Intl.DisplayNames(["pt-PT"], { type: "region" });
+const nomesEN = new Intl.DisplayNames(["en"], { type: "region" });
+
+// localStorage pode falhar (modo privado, etc.)
+const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const lerJSON = k => { try { return JSON.parse(ler(k)); } catch { return null; } };
+
+const chave = "3a00e73e15af022ec7dd96874f0d75cb";
+const chaveFoto = "ncMNFZ1lUWeq35uV1BwG6tPzFNmziRtjML0TwYm3iHY";
+
+let cidade = lerJSON("cidade") || { nome: "Lisboa", en: "Lisbon", pais: "PT", lat: 38.7167, lon: -9.1333 };
+const nomeCompleto = c => [c.nome, c.estado, nomesPT.of(c.pais)].filter(Boolean).join(", ");
+const icone = (cod, tam = "2x") => `https://openweathermap.org/img/wn/${cod}@${tam}.png`;
+
+async function api(caminho, params) {
+  const url = `https://api.openweathermap.org/${caminho}?` + new URLSearchParams({ ...params, appid: chave });
+  const r = await fetch(url);
+  if (r.status === 401) throw new Error("Chave inválida ou ainda não ativada.");
+  if (!r.ok) throw new Error(`Erro ${r.status} no OpenWeather.`);
+  return r.json();
+}
+const mensagem = e => e instanceof TypeError ? "Sem ligação." : e.message;
+
+function aviso(texto) {
+  $("estado").textContent = texto;
+  $("estado").hidden = !texto;
+}
+
+// ---- Fotos (Unsplash): 3 por cidade, guardadas para poupar pedidos (demo: 50/hora) ----
+let fotosAtuais = [];
+
+function ligacao(href, texto) {
+  const a = document.createElement("a");
+  a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = texto;
+  return a;
+}
+
+function mostrarFotos(fotos, c) {
+  fotosAtuais = fotos;
+  $("slides").replaceChildren();
+  $("abasFotos").replaceChildren();
+  $("carrossel").hidden = !fotos.length;
+  $("abasFotos").closest("nav").hidden = !fotos.length;
+  fotos.forEach((f, i) => {
+    const item = document.createElement("div");
+    item.className = "carousel-item" + (i === 0 ? " active" : "");
+    const img = new Image();
+    img.className = "d-block";
+    img.src = f.url;
+    img.alt = f.alt || `Foto de ${c.nome}`;
+    const leg = document.createElement("div");
+    leg.className = "carousel-caption";
+    leg.append("📷 ",
+      ligacao(f.perfil + "?utm_source=tempo_no_mundo&utm_medium=referral", f.autor), " · ",
+      ligacao("https://unsplash.com/?utm_source=tempo_no_mundo&utm_medium=referral", "Unsplash"));
+    item.append(img, leg);
+    $("slides").append(item);
+
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "thumb" + (i === 0 ? " active" : "");
+    b.setAttribute("data-bs-target", "#carrossel");
+    b.setAttribute("data-bs-slide-to", i);
+    b.setAttribute("aria-label", `Foto ${i + 1}`);
+    const mini = new Image();
+    mini.src = f.thumb || f.url;
+    mini.alt = "";
+    b.append(mini);
+    $("abasFotos").append(b);
+  });
+  marcarFoto(0);
+}
+
+function marcarFoto(i) {
+  document.querySelectorAll("#abasFotos .thumb").forEach((b, n) => b.classList.toggle("active", n === i));
+  const f = fotosAtuais[i];
+  $("fundo").style.backgroundImage = f ? `url("${f.url}")` : "";
+}
+$("carrossel").addEventListener("slid.bs.carousel", ev => marcarFoto(ev.to));
+
+async function carregarFotos(c, atual) {
+  const cache = `fotos-${c.lat},${c.lon}`;
+  try {
+    let fotos = lerJSON(cache);
+    if (!fotos) {
+      const params = new URLSearchParams({
+        query: `${c.en} ${nomesEN.of(c.pais)}`, per_page: 3, content_filter: "high", orientation: "landscape"
+      });
+      const r = await fetch(`https://api.unsplash.com/search/photos?${params}`,
+        { headers: { Authorization: `Client-ID ${chaveFoto}` } });
+      if (!r.ok) {
+        if (atual === pedido) aviso(r.status === 401
+          ? "Chave do Unsplash inválida." : "Unsplash indisponível (limite de pedidos?).");
+        return;
+      }
+      fotos = (await r.json()).results.slice(0, 3).map(p => ({
+        url: p.urls.regular, thumb: p.urls.thumb, alt: p.alt_description,
+        autor: p.user.name, perfil: p.user.links.html
+      }));
+      gravar(cache, JSON.stringify(fotos));
+    }
+    if (atual === pedido) mostrarFotos(fotos, c);
+  } catch {
+    if (atual === pedido) mostrarFotos([], c);
+  }
+}
+
+// ---- Tempo atual ----
+const hora = (ts, fuso) => new Date((ts + fuso) * 1000).toISOString().slice(11, 16);
+
+function tile(rotulo, valor) {
+  const col = document.createElement("div");
+  col.className = "col";
+  col.innerHTML = '<div class="vidro tile"><div class="r"></div><div class="v"></div></div>';
+  col.querySelector(".r").textContent = rotulo;
+  col.querySelector(".v").textContent = valor;
+  return col;
+}
+
+function mostrarAgora(d) {
+  const w = d.weather[0];
+  $("icone").src = icone(w.icon, "4x");
+  $("icone").alt = w.description;
+  $("icone").hidden = false;
+  $("temp").textContent = `${Math.round(d.main.temp)}°`;
+  $("desc").textContent = w.description;
+  $("detalhes").replaceChildren(
+    tile("Sensação", `${Math.round(d.main.feels_like)}°`),
+    tile("Humidade", `${d.main.humidity}%`),
+    tile("Vento", `${Math.round(d.wind.speed * 3.6)} km/h`),
+    tile("Pressão", `${d.main.pressure} hPa`),
+    tile("Nascer do sol", hora(d.sys.sunrise, d.timezone)),
+    tile("Pôr do sol", hora(d.sys.sunset, d.timezone))
+  );
+  $("hora").textContent = "Medido em " + new Date(d.dt * 1000).toLocaleString("pt-PT");
+}
+
+// ---- Previsão: o OpenWeather dá blocos de 3 em 3 horas; junto-os por dia (hora local da cidade) ----
+function agruparDias(f) {
+  const dias = new Map();
+  for (const e of f.list) {
+    const local = new Date((e.dt + f.city.timezone) * 1000);
+    const dia = local.toISOString().slice(0, 10);
+    const dist = Math.abs(local.getUTCHours() - 12);
+    let d = dias.get(dia);
+    if (!d) dias.set(dia, d = { dia, min: Infinity, max: -Infinity, pop: 0, e, dist });
+    d.min = Math.min(d.min, e.main.temp_min);
+    d.max = Math.max(d.max, e.main.temp_max);
+    d.pop = Math.max(d.pop, e.pop || 0);
+    if (dist < d.dist) { d.dist = dist; d.e = e; } // ícone do bloco mais perto do meio-dia
+  }
+  const hoje = new Date((Date.now() / 1000 + f.city.timezone) * 1000).toISOString().slice(0, 10);
+  return [...dias.values()].filter(d => d.dia > hoje).slice(0, 5);
+}
+
+function mostrarDias(f) {
+  const dias = agruparDias(f);
+  const gmin = Math.min(...dias.map(d => d.min)), gmax = Math.max(...dias.map(d => d.max));
+  const amp = Math.max(gmax - gmin, 1);
+  $("dias").replaceChildren();
+  for (const d of dias) {
+    const w = d.e.weather[0];
+    const data = new Date(d.dia + "T12:00:00Z");
+    const linha = document.createElement("div");
+    linha.className = "linha";
+    linha.innerHTML = `<div class="dia"><b></b><br><small></small></div>
+      <img alt=""><div class="pop"></div><div class="mn"></div>
+      <div class="faixa"><i></i></div><div class="mx"></div>`;
+    linha.querySelector("b").textContent = data.toLocaleDateString("pt-PT", { weekday: "short", timeZone: "UTC" }).replace(".", "");
+    linha.querySelector("small").textContent = data.toLocaleDateString("pt-PT", { day: "numeric", month: "short", timeZone: "UTC" });
+    const img = linha.querySelector("img");
+    img.src = icone(w.icon); img.alt = w.description; img.title = w.description;
+    linha.querySelector(".pop").textContent = d.pop >= .05 ? `💧${Math.round(d.pop * 100)}%` : "";
+    linha.querySelector(".mn").textContent = `${Math.round(d.min)}°`;
+    linha.querySelector(".mx").textContent = `${Math.round(d.max)}°`;
+    const barra = linha.querySelector(".faixa i");
+    barra.style.left = ((d.min - gmin) / amp * 100) + "%";
+    barra.style.right = ((gmax - d.max) / amp * 100) + "%";
+    $("dias").append(linha);
+  }
+}
+
+let pedido = 0;
+async function carregar() {
+  const c = cidade;
+  const atual = ++pedido;
+  const k = `${c.lat},${c.lon}`;
+  $("local").textContent = "📍 " + nomeCompleto(c);
+  aviso("A carregar…");
+  carregarFotos(c, atual);
+
+  try {
+    const [agora, prev] = await Promise.all([
+      api("data/2.5/weather", { lat: c.lat, lon: c.lon, units: "metric", lang: "pt" }),
+      api("data/2.5/forecast", { lat: c.lat, lon: c.lon, units: "metric", lang: "pt" })
+    ]);
+    if (atual !== pedido) return;
+    gravar("tempo-" + k, JSON.stringify(agora));
+    gravar("previsao-" + k, JSON.stringify(prev));
+    mostrarAgora(agora);
+    mostrarDias(prev);
+    if ($("estado").textContent === "A carregar…") aviso("");
+  } catch (e) {
+    if (atual !== pedido) return;
+    const agora = lerJSON("tempo-" + k), prev = lerJSON("previsao-" + k);
+    if (agora) mostrarAgora(agora);
+    if (prev) mostrarDias(prev);
+    aviso(mensagem(e) + (agora ? " A mostrar os últimos dados." : ""));
+  }
+}
+
+$("pesquisa").onsubmit = async ev => {
+  ev.preventDefault();
+  const texto = $("cidade").value.trim();
+  $("resultados").replaceChildren();
+  if (!texto) return;
+  aviso("A procurar…");
+  try {
+    const lista = await api("geo/1.0/direct", { q: texto, limit: 5 });
+    aviso(lista.length ? "Escolhe a cidade:" : "Cidade não encontrada.");
+    for (const l of lista) {
+      const c = { nome: l.local_names?.pt || l.name, en: l.local_names?.en || l.name,
+                  estado: l.state, pais: l.country, lat: l.lat, lon: l.lon };
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "list-group-item list-group-item-action";
+      b.textContent = nomeCompleto(c);
+      b.onclick = () => {
+        cidade = c;
+        gravar("cidade", JSON.stringify(c));
+        $("resultados").replaceChildren();
+        $("cidade").value = "";
+        carregar();
+      };
+      $("resultados").append(b);
+    }
+  } catch (e) {
+    aviso(mensagem(e));
+  }
+};
+
+$("atualizar").onclick = carregar;
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+carregar();
+</script>
+</body>
+</html>
